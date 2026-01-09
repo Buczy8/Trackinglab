@@ -2,7 +2,7 @@ package org.example.ui;
 
 import org.example.entities.RadarTarget;
 import org.example.signal.SignalGenerator;
-
+import org.example.histograms.OtsuBinarizer;
 
 import javax.swing.*;
 import java.awt.*;
@@ -19,6 +19,10 @@ public class MainForm extends JFrame {
     private final RadarView radarView;
     private final List<RadarTarget> targets;
     private final SignalGenerator signalGenerator;
+    private final OtsuBinarizer otsuBinarizer;
+
+    // Przechowujemy aktualne surowe dane, żeby móc je sprogować bez ponownego generowania
+    private double[][] currentRawData;
 
     public MainForm() {
         setTitle("Tracking Lab");
@@ -29,6 +33,7 @@ public class MainForm extends JFrame {
         this.signalGenerator = new SignalGenerator();
         this.radarView = new RadarView(WIDTH, HEIGHT);
         this.targets = new ArrayList<>();
+        this.otsuBinarizer = new OtsuBinarizer();
 
         // Wstępna generacja celów
         resetSimulation();
@@ -53,8 +58,11 @@ public class MainForm extends JFrame {
         JButton btnBlobs = new JButton("Ekstrakcja blobów");
         JButton btnAssociate = new JButton("Asocjacja danych");
 
-        // Obsługa przycisku GENERUJ
+        // GENEROWANIE (Tworzy szum + obiekty)
         btnGenerate.addActionListener(e -> performGenerationStep());
+
+        // PROGOWANIE (Otsu)
+        btnThreshold.addActionListener(e -> performThresholdingStep());
 
         buttonContainer.add(btnGenerate);
         buttonContainer.add(btnThreshold);
@@ -75,7 +83,7 @@ public class MainForm extends JFrame {
         }
     }
 
-    // Główna pętla symulacji (jeden krok)
+    // Główna pętla symulacji
     private void performGenerationStep() {
         // 1. Zaktualizuj fizykę (ruch)
         for (RadarTarget t : targets) {
@@ -83,9 +91,22 @@ public class MainForm extends JFrame {
         }
 
         // 2. Wygeneruj dane sygnałowe
-        double[][] data = signalGenerator.generateRawData(WIDTH, HEIGHT, targets);
+        currentRawData = signalGenerator.generateRawData(WIDTH, HEIGHT, targets);
 
         // 3. Wyświetl wynik
-        radarView.renderData(data);
+        radarView.renderData(currentRawData);
+    }
+
+    private void performThresholdingStep() {
+        if (currentRawData == null) {
+            JOptionPane.showMessageDialog(this, "Najpierw wygeneruj dane!");
+            return;
+        }
+
+        // Użycie klasy OtsuBinarizer
+        double[][] binaryData = otsuBinarizer.binarize(currentRawData, WIDTH, HEIGHT);
+
+        // Wyświetlenie wyniku (Obraz czarno-biały)
+        radarView.renderData(binaryData);
     }
 }
