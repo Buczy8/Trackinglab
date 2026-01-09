@@ -14,7 +14,7 @@ public class Position2D {
         this.y += vy;
     }
 
-    // Prosta walidacja granic (odbijanie od ścian)
+    // walidacja granic
     public void bounceFromBounds(int width, int height, double vx, double vy, VelocityReflector reflector) {
         if (x < 0 || x > width) reflector.reverseX();
         if (y < 0 || y > height) reflector.reverseY();

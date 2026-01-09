@@ -22,7 +22,7 @@ public class RadarTarget {
         this.vy = (random.nextDouble() - 0.5) * 4.0;
 
         // Losowe parametry echa
-        this.amplitude = 300.0 + random.nextDouble() * 200.0; // Jasne (150-255)
+        this.amplitude = 300.0 + random.nextDouble() * 200.0; // Jasne (300-500)
         this.sigma = 2.0 + random.nextDouble() * 3.0;     // Rozmiar 2-5
     }
 
@@ -36,7 +36,7 @@ public class RadarTarget {
         });
     }
 
-    // Gettery (tylko do odczytu dla generatora sygnału)
+    // Gettery
     public double getX() { return position.getX(); }
     public double getY() { return position.getY(); }
     public double getAmplitude() { return amplitude; }

@@ -2,12 +2,11 @@ package org.example.histograms;
 
 public class OtsuBinarizer {
 
-    // Teraz wystarczy mniejszy mnożnik, bo Otsu dostanie "czyste" dane
     private static final double THRESHOLD_MULTIPLIER = 2.1;
 
     public double[][] binarize(double[][] rawData, int width, int height) {
 
-        // 1. Znajdź wartość maksymalną w całych danych (może być np. 450.0)
+        // Znajdujemy wartość maksymalną w całych danych
         double maxVal = 0;
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
@@ -18,32 +17,31 @@ public class OtsuBinarizer {
         // Zabezpieczenie przed dzieleniem przez zero
         if (maxVal == 0) maxVal = 1;
 
-        // 2. Zbuduj znormalizowany histogram (skalujemy wszystko do 0-255)
+        // Budujemy znormalizowany histogram (skalujemy wszystko do 0-255)
         int[] histogram = new int[256];
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
                 // Skalowanie: (wartość / max) * 255
                 int normalizedVal = (int) ((rawData[x][y] / maxVal) * 255);
-                if (normalizedVal > 255) normalizedVal = 255; // Safety check
+                if (normalizedVal > 255) normalizedVal = 255;
                 histogram[normalizedVal]++;
             }
         }
 
-        // 3. Oblicz próg Otsu na znormalizowanych danych (zwróci 0-255)
+        // Obliczamy próg Otsu na znormalizowanych danych
         int otsuNormThreshold = calculateOtsuThreshold(histogram, width * height);
 
-        // 4. Przelicz próg z powrotem na rzeczywiste wartości
+        // Przeliczamy próg z powrotem na rzeczywiste wartości
         // Jeśli próg wyszedł 200 (na skali 0-255), a maxVal to 500, to realny próg = (200/255)*500
         double realThreshold = (otsuNormThreshold / 255.0) * maxVal;
 
-        // Dodatkowy mnożnik (jeśli potrzebny, np. 1.2 żeby wyciąć resztki)
         realThreshold *= THRESHOLD_MULTIPLIER;
 
         System.out.println("Max Value found: " + maxVal);
         System.out.println("Otsu Normalized: " + otsuNormThreshold);
         System.out.println("Real Threshold: " + realThreshold);
 
-        // 5. binaryzacja
+        // binaryzacja
         double[][] binaryData = new double[width][height];
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
@@ -54,7 +52,6 @@ public class OtsuBinarizer {
         return binaryData;
     }
 
-    // Ta metoda zostaje bez zmian (standardowa matematyka)
     private int calculateOtsuThreshold(int[] histogram, int totalPixels) {
         float sum = 0;
         for (int i = 0; i < 256; i++) sum += i * histogram[i];

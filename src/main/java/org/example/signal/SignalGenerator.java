@@ -8,15 +8,14 @@ import java.util.Random;
 public class SignalGenerator {
     private final Random random = new Random();
 
-    // Metoda zwraca surową macierz danych (double), a nie obrazek UI.
-    // To pozwala na łatwe testowanie i oddziela logikę od widoku.
+    // Metoda zwraca surową macierz danych
     public double[][] generateRawData(int width, int height, List<RadarTarget> targets) {
         double[][] data = new double[width][height];
 
-        // 1. Generowanie Szumu Tła (Noise)
+        // Generowanie Szumu Tła
         fillWithNoise(data, width, height);
 
-        // 2. Nakładanie Sygnałów Obiektów (Gaussian Blobs)
+        // Nakładanie Sygnałów Obiektów
         for (RadarTarget target : targets) {
             addGaussianEcho(data, width, height, target);
         }
@@ -34,7 +33,7 @@ public class SignalGenerator {
     }
 
     private void addGaussianEcho(double[][] data, int w, int h, RadarTarget t) {
-        // Optymalizacja: rysujemy tylko w kwadracie 3*sigma wokół środka
+        // rysujemy tylko w kwadracie 3*sigma wokół środka
         int range = (int) Math.ceil(t.getSigma() * 3);
 
         int startX = Math.max(0, (int) t.getX() - range);

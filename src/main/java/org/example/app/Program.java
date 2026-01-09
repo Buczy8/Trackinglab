@@ -6,7 +6,7 @@ import javax.swing.*;
 
 public class Program {
     public static void main(String[] args) {
-        // Uruchomienie w wątku Swing (Event Dispatch Thread)
+        // Uruchomienie w wątku Swing
         SwingUtilities.invokeLater(() -> {
             new MainForm().setVisible(true);
         });

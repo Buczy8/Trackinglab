@@ -30,7 +30,7 @@ public class RadarView extends JPanel {
                 image.setRGB(x, y, color);
             }
         }
-        repaint(); // Wymuś odświeżenie panelu
+        repaint();
     }
 
     @Override

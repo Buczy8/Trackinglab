@@ -83,17 +83,16 @@ public class MainForm extends JFrame {
         }
     }
 
-    // Główna pętla symulacji
     private void performGenerationStep() {
-        // 1. Zaktualizuj fizykę (ruch)
+        // Aktualizacja ruchu
         for (RadarTarget t : targets) {
             t.updatePhysics(WIDTH, HEIGHT);
         }
 
-        // 2. Wygeneruj dane sygnałowe
+        // Generowanie danych sygnałowych
         currentRawData = signalGenerator.generateRawData(WIDTH, HEIGHT, targets);
 
-        // 3. Wyświetl wynik
+        // Wyświetlanie wyniku
         radarView.renderData(currentRawData);
     }
 
@@ -103,10 +102,10 @@ public class MainForm extends JFrame {
             return;
         }
 
-        // Użycie klasy OtsuBinarizer
+        // Użycie Otsu
         double[][] binaryData = otsuBinarizer.binarize(currentRawData, WIDTH, HEIGHT);
 
-        // Wyświetlenie wyniku (Obraz czarno-biały)
+        // Wyświetlenie wyniku
         radarView.renderData(binaryData);
     }
 }
