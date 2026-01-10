@@ -25,6 +25,10 @@ public class MainForm extends JFrame {
     private final MHTTracker tracker;
 
     private double[][] currentRawData;
+
+    private double[][] currentBinaryData;
+    private List<DetectedObject> currentBlobs;
+
     private JTextArea statusArea;
 
     public MainForm() {
@@ -60,7 +64,7 @@ public class MainForm extends JFrame {
         JButton btnTest = new JButton("Test (Full Cycle)");
         btnTest.setBackground(new Color(220, 255, 220));
 
-        statusArea = new JTextArea("SYSTEM GOTOWY\n\nKliknij 'Test', aby uruchomić pełny cykl.");
+        statusArea = new JTextArea("SYSTEM GOTOWY\n\nWymagana kolejność:\n1. Generuj\n2. Proguj\n3. Ekstrakcja\n4. Asocjacja");
         statusArea.setEditable(false);
         statusArea.setLineWrap(true);
         statusArea.setWrapStyleWord(true);
@@ -89,7 +93,6 @@ public class MainForm extends JFrame {
 
         sidePanel.add(buttonContainer);
         sidePanel.add(Box.createVerticalStrut(10));
-
         sidePanel.add(scrollPane);
 
         add(sidePanel, BorderLayout.WEST);
@@ -103,68 +106,70 @@ public class MainForm extends JFrame {
         }
     }
 
-
     private void performGenerationStep() {
         for (RadarTarget t : targets) {
             t.updatePhysics(WIDTH, HEIGHT);
         }
         currentRawData = signalGenerator.generateRawData(WIDTH, HEIGHT, targets);
+
+        currentBinaryData = null;
+        currentBlobs = null;
+
         radarView.renderData(currentRawData);
 
-        statusArea.setText("--- GENEROWANIE ---\n" +
-                "Fizyka zaktualizowana.\n" +
-                "Cele w symulacji: " + targets.size() + "\n" +
-                "Dodano szum Gaussowski.\n" +
-                "Wygenerowano obraz: " + WIDTH + "x" + HEIGHT);
+        statusArea.setText("--- KROK 1: GENEROWANIE ---\n" +
+                "Cele: " + targets.size() + "\n" +
+                "Szum: Gaussowski\n\n" +
+                "-> Teraz kliknij 'Proguj dane'.");
         statusArea.setCaretPosition(0);
     }
 
     private void performThresholdingStep() {
         if (currentRawData == null) {
-            JOptionPane.showMessageDialog(this, "Najpierw wygeneruj dane!");
+            JOptionPane.showMessageDialog(this, "Najpierw wygeneruj dane (Krok 1)!");
             return;
         }
-        double[][] binaryData = otsuBinarizer.binarize(currentRawData, WIDTH, HEIGHT);
-        radarView.renderData(binaryData);
 
-        statusArea.setText("--- OTSU BINARYZACJA ---\n" +
-                "Analiza histogramu...\n" +
-                "Próg (Threshold): AUTO\n" +
-                "Modyfikator: x2.0 (Szum)\n" +
-                "Status: Obraz binarny gotowy.");
+        currentBinaryData = otsuBinarizer.binarize(currentRawData, WIDTH, HEIGHT);
+
+        currentBlobs = null;
+
+        radarView.renderData(currentBinaryData);
+
+        statusArea.setText("--- KROK 2: OTSU ---\n" +
+                "Obraz binarny gotowy i zapisany w pamięci.\n" +
+                "Próg dobrany automatycznie.\n\n" +
+                "-> Teraz kliknij 'Ekstrakcja blobów'.");
         statusArea.setCaretPosition(0);
     }
 
     private void performBlobExtractionStep() {
-        if (currentRawData == null) {
-            JOptionPane.showMessageDialog(this, "Brak danych!");
+        if (currentBinaryData == null) {
+            JOptionPane.showMessageDialog(this, "Brak obrazu binarnego! Kliknij najpierw 'Proguj dane' (Krok 2).");
             return;
         }
-        double[][] binaryData = otsuBinarizer.binarize(currentRawData, WIDTH, HEIGHT);
-        List<DetectedObject> blobs = blobDetector.extractBlobs(binaryData, WIDTH, HEIGHT);
 
-        statusArea.setText("--- EKSTRAKCJA BLOBÓW ---\n" +
-                "Algorytm: CCL (8-sąsiedztwo)\n" +
-                "Filtr szumu: >15 pikseli\n" +
-                "--------------------------\n" +
-                "WYKRYTO OBIEKTÓW: " + blobs.size() + "\n" +
-                "--------------------------\n" +
-                "(To są surowe detekcje,\njeszcze nie powiązane)");
-        radarView.renderBlobs(blobs);
+        currentBlobs = blobDetector.extractBlobs(currentBinaryData, WIDTH, HEIGHT);
+
+        statusArea.setText("--- KROK 3: EKSTRAKCJA ---\n" +
+                "Wykryto obiektów: " + currentBlobs.size() + "\n" +
+                "Użyto zapisanego obrazu binarnego.\n\n" +
+                "-> Teraz kliknij 'Asocjacja danych'.");
+
+        radarView.renderBlobs(currentBlobs);
         statusArea.setCaretPosition(0);
     }
 
     private void performAssociationStep() {
-        if (currentRawData == null) {
-            JOptionPane.showMessageDialog(this, "Brak danych!");
+        if (currentBlobs == null) {
+            JOptionPane.showMessageDialog(this, "Brak blobów! Kliknij najpierw 'Ekstrakcja blobów' (Krok 3).");
             return;
         }
-        double[][] binaryData = otsuBinarizer.binarize(currentRawData, WIDTH, HEIGHT);
-        List<DetectedObject> blobs = blobDetector.extractBlobs(binaryData, WIDTH, HEIGHT);
-        tracker.updateTracks(blobs);
+
+        tracker.updateTracks(currentBlobs);
 
         statusArea.setText(tracker.getLastDiagnostics());
-        radarView.renderBlobs(blobs);
+        radarView.renderBlobs(currentBlobs);
         radarView.renderTracks(tracker.getTracks());
         statusArea.setCaretPosition(0);
     }
@@ -175,28 +180,23 @@ public class MainForm extends JFrame {
         }
         currentRawData = signalGenerator.generateRawData(WIDTH, HEIGHT, targets);
 
-        double[][] binaryData = otsuBinarizer.binarize(currentRawData, WIDTH, HEIGHT);
-        List<DetectedObject> blobs = blobDetector.extractBlobs(binaryData, WIDTH, HEIGHT);
+        currentBinaryData = otsuBinarizer.binarize(currentRawData, WIDTH, HEIGHT);
 
-        tracker.updateTracks(blobs);
+        currentBlobs = blobDetector.extractBlobs(currentBinaryData, WIDTH, HEIGHT);
+
+        tracker.updateTracks(currentBlobs);
 
         StringBuilder report = new StringBuilder();
-
-        report.append("=== RAPORT CYKLU ===\n\n");
-        report.append("[1] SYGNAŁ\n");
-        report.append("Cele symulowane: ").append(targets.size()).append("\n");
-        report.append("Obraz: ").append(WIDTH).append("x").append(HEIGHT).append("\n\n");
-
-        report.append("[2] PRZETWARZANIE\n");
-        report.append("Metoda Otsu: OK\n");
-        report.append("Bloby (CCL): ").append(blobs.size()).append(" detekcji\n\n");
-
+        report.append("=== PEŁNY CYKL ===\n\n");
+        report.append("[1] Sygnał: OK\n");
+        report.append("[2] Binaryzacja: OK\n");
+        report.append("[3] Ekstrakcja: ").append(currentBlobs.size()).append(" blobów\n");
         report.append(tracker.getLastDiagnostics());
 
         statusArea.setText(report.toString());
         statusArea.setCaretPosition(0);
 
-        radarView.renderBlobs(blobs);
+        radarView.renderBlobs(currentBlobs);
         radarView.renderTracks(tracker.getTracks());
     }
 }
