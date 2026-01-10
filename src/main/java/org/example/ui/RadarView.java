@@ -79,6 +79,11 @@ public class RadarView extends JPanel {
                     xPoints[i] = history.get(i).x;
                     yPoints[i] = history.get(i).y;
                 }
+                float thickness = (float) Math.max(t.getStdDevX(), t.getStdDevY()) * 4.0f;
+                if (thickness < 3.0f) thickness = 3.0f;
+
+                g2d.setStroke(new BasicStroke(thickness, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+
                 g2d.drawPolyline(xPoints, yPoints, history.size());
             }
 
@@ -88,12 +93,11 @@ public class RadarView extends JPanel {
             int endY = startY + (int)(t.getVy() * VELOCITY_VECTOR_SCALE);
 
             int gatingRadius = 10;
+            g2d.setStroke(new BasicStroke(1));
 
             g2d.setColor(Color.BLUE);
             g2d.drawOval(endX - gatingRadius, endY - gatingRadius, gatingRadius * 2, gatingRadius * 2);
 
-            g2d.setColor(Color.WHITE);
-            g2d.drawString(t.getId(), startX + 10, startY - 10);
         }
         g2d.dispose();
         repaint();

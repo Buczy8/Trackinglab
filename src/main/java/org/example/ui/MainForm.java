@@ -171,7 +171,10 @@ public class MainForm extends JFrame {
         tracker.updateTracks(currentBlobs);
 
         statusArea.setText(tracker.getLastDiagnostics());
-        radarView.renderBlobs(currentBlobs);
+        if (currentRawData != null) {
+            radarView.renderData(currentRawData);
+        }
+        //radarView.renderBlobs(currentBlobs);
         radarView.renderTracks(tracker.getTracks());
         statusArea.setCaretPosition(0);
     }
@@ -196,8 +199,8 @@ public class MainForm extends JFrame {
 
         statusArea.setText(report);
         statusArea.setCaretPosition(0);
-
-        radarView.renderBlobs(currentBlobs);
+        radarView.renderData(currentRawData);
+        //radarView.renderBlobs(currentBlobs);
         radarView.renderTracks(tracker.getTracks());
     }
 }
