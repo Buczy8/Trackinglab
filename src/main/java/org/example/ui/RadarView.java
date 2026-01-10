@@ -15,7 +15,7 @@ public class RadarView extends JPanel {
     private final int width;
     private final int height;
 
-    private static final int VELOCITY_VECTOR_SCALE = 15;
+    private static final int VELOCITY_VECTOR_SCALE = 7;
 
     public RadarView(int width, int height) {
         this.width = width;
@@ -87,13 +87,10 @@ public class RadarView extends JPanel {
             int endX = startX + (int)(t.getVx() * VELOCITY_VECTOR_SCALE);
             int endY = startY + (int)(t.getVy() * VELOCITY_VECTOR_SCALE);
 
-            g2d.setColor(Color.GREEN);
-            Stroke dashed = new BasicStroke(2, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 0, new float[]{5}, 0);
-            g2d.setStroke(dashed);
-            g2d.drawLine(startX, startY, endX, endY);
+            int gatingRadius = 10;
 
-            g2d.setStroke(new BasicStroke(1));
-            g2d.fillOval(endX - 3, endY - 3, 6, 6);
+            g2d.setColor(Color.BLUE);
+            g2d.drawOval(endX - gatingRadius, endY - gatingRadius, gatingRadius * 2, gatingRadius * 2);
 
             g2d.setColor(Color.WHITE);
             g2d.drawString(t.getId(), startX + 10, startY - 10);

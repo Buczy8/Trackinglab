@@ -14,6 +14,7 @@ public class Track {
     private double vx, vy;
     private int missingFrames;
     private final List<Point> history;
+    private int updatesCount = 0;
 
     private static final double ALPHA = 0.85;
     private static final double BETA = 0.05;
@@ -32,6 +33,7 @@ public class Track {
         this.vy = 0;
         this.missingFrames = 0;
         this.history = new ArrayList<>();
+
         addHistoryPoint();
 
         this.lastStdDevX = Math.max(1.0, initialBlob.getStdDevX());
@@ -51,17 +53,26 @@ public class Track {
         double residualX = blob.getX() - this.x;
         double residualY = blob.getY() - this.y;
 
-        this.x = this.x + (ALPHA * residualX);
-        this.y = this.y + (ALPHA * residualY);
+        if (updatesCount == 0) {
+            this.vx = residualX;
+            this.vy = residualY;
 
-        this.vx = this.vx + (BETA * residualX);
-        this.vy = this.vy + (BETA * residualY);
+            this.x = blob.getX();
+            this.y = blob.getY();
+        } else {
+            this.x = this.x + (ALPHA * residualX);
+            this.y = this.y + (ALPHA * residualY);
+
+            this.vx = this.vx + (BETA * residualX);
+            this.vy = this.vy + (BETA * residualY);
+        }
 
         this.lastStdDevX = Math.max(1.0, blob.getStdDevX());
         this.lastStdDevY = Math.max(1.0, blob.getStdDevY());
         this.lastBlobPoints = new ArrayList<>(blob.getPoints());
 
         this.missingFrames = 0;
+        this.updatesCount++;
     }
 
     private void addHistoryPoint() {

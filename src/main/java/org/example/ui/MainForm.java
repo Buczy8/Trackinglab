@@ -15,7 +15,7 @@ import java.util.List;
 public class MainForm extends JFrame {
     private static final int WIDTH = 800;
     private static final int HEIGHT = 600;
-    private static final int TARGET_COUNT = 15;
+    private static final int TARGET_COUNT = 3;
 
     private final RadarView radarView;
     private final List<RadarTarget> targets;
@@ -46,7 +46,7 @@ public class MainForm extends JFrame {
         resetSimulation();
         initializeComponents();
 
-        setSize(1000, 650);
+        setSize(1100, 650);
         setLocationRelativeTo(null);
     }
 

@@ -9,7 +9,7 @@ public class MHTTracker {
 
     private final List<Track> tracks = new ArrayList<>();
     private static final int MAX_MISSING_FRAMES = 5;
-    private static final double GATING_THRESHOLD = 50.0;
+    private static final double GATING_THRESHOLD = 10.0;
 
     private String lastDiagnostics = "Brak danych";
     private int nodesVisited = 0;

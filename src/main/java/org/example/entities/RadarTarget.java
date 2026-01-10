@@ -23,6 +23,22 @@ public class RadarTarget {
     }
 
     public void updatePhysics(int boundsWidth, int boundsHeight) {
+        // --- NOWOŚĆ: Dodanie losowych manewrów ---
+        // Zmieniamy lekko prędkość w losowym kierunku
+        double maneuverFactor = 0.6; // Siła manewrowania (im większa, tym bardziej "nerwowe" ruchy)
+
+        vx += (random.nextDouble() - 0.5) * maneuverFactor;
+        vy += (random.nextDouble() - 0.5) * maneuverFactor;
+
+        // Ograniczenie prędkości maksymalnej (żeby nie rozpędzały się w nieskończoność)
+        double maxSpeed = 3.0;
+        double speed = Math.sqrt(vx * vx + vy * vy);
+        if (speed > maxSpeed) {
+            vx = (vx / speed) * maxSpeed;
+            vy = (vy / speed) * maxSpeed;
+        }
+        // -----------------------------------------
+
         position.move(vx, vy);
 
         position.bounceFromBounds(boundsWidth, boundsHeight, new Position2D.VelocityReflector() {
