@@ -1,6 +1,7 @@
 package org.example.tracking;
 
 import org.example.entities.DetectedObject;
+import org.example.utils.ColorUtils;
 
 import java.awt.Point;
 import java.util.ArrayList;
@@ -36,7 +37,7 @@ public class Track {
         this.lastStdDevX = Math.max(1.0, initialBlob.getStdDevX());
         this.lastStdDevY = Math.max(1.0, initialBlob.getStdDevY());
         this.lastBlobPoints = new ArrayList<>(initialBlob.getPoints());
-        this.color = generateColorFromId(this.id.hashCode());
+        this.color = ColorUtils.generateColorFromId(this.id.hashCode());
     }
 
     public void predict() {
@@ -65,7 +66,7 @@ public class Track {
 
     private void addHistoryPoint() {
         history.add(new Point((int) x, (int) y));
-        if (history.size() > 50) history.remove(0);
+        if (history.size() > 50) history.removeFirst();
     }
 
     private int generateColorFromId(int id) {

@@ -8,6 +8,8 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
+import org.example.utils.ColorUtils;
+
 public class RadarView extends JPanel {
     private final BufferedImage image;
     private final int width;
@@ -41,7 +43,7 @@ public class RadarView extends JPanel {
         g2d.dispose();
 
         for (DetectedObject blob : blobs) {
-            int baseColor = generateColorFromId(blob.getId());
+            int baseColor = ColorUtils.generateColorFromId(blob.getId());
             for (Point p : blob.getPoints()) {
                 if (p.x >= 0 && p.x < width && p.y >= 0 && p.y < height) {
                     image.setRGB(p.x, p.y, baseColor);
@@ -100,13 +102,6 @@ public class RadarView extends JPanel {
         repaint();
     }
 
-    private int generateColorFromId(int id) {
-        int hash = id * 987654321;
-        int r = (hash & 0xFF) % 156 + 100;
-        int g = ((hash >> 8) & 0xFF) % 156 + 100;
-        int b = ((hash >> 16) & 0xFF) % 156 + 100;
-        return (r << 16) | (g << 8) | b;
-    }
 
     @Override
     protected void paintComponent(Graphics g) {

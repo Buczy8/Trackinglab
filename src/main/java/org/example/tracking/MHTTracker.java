@@ -39,7 +39,7 @@ public class MHTTracker {
             }
         }
 
-        int removedCount = 0;
+        int removedCount;
         int sizeBefore = tracks.size();
         tracks.removeIf(t -> t.getMissingFrames() > MAX_MISSING_FRAMES);
         removedCount = sizeBefore - tracks.size();
@@ -52,18 +52,15 @@ public class MHTTracker {
             }
         }
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("--- DIAGNOSTYKA MHT ---\n");
-        sb.append(String.format("Czas obl.: %.2f ms\n", duration / 1_000_000.0));
-        sb.append("Węzły drzewa: ").append(nodesVisited).append("\n");
-        sb.append("-----------------------\n");
-        sb.append("Aktywne trasy: ").append(tracks.size()).append("\n");
-        sb.append("Dopasowane (Match): ").append(matchedCount).append("\n");
-        sb.append("Zgubione (Miss): ").append(missedCount).append("\n");
-        sb.append("Nowe obiekty: ").append(newTracksCount).append("\n");
-        sb.append("Usunięte (TimeOut): ").append(removedCount).append("\n");
-
-        this.lastDiagnostics = sb.toString();
+        this.lastDiagnostics = "--- DIAGNOSTYKA MHT ---\n" +
+                String.format("Czas obl.: %.2f ms\n", duration / 1_000_000.0) +
+                "Węzły drzewa: " + nodesVisited + "\n" +
+                "-----------------------\n" +
+                "Aktywne trasy: " + tracks.size() + "\n" +
+                "Dopasowane (Match): " + matchedCount + "\n" +
+                "Zgubione (Miss): " + missedCount + "\n" +
+                "Nowe obiekty: " + newTracksCount + "\n" +
+                "Usunięte (TimeOut): " + removedCount + "\n";
     }
 
     private int[] solveBestAssociation(List<Track> tracks, List<DetectedObject> blobs) {

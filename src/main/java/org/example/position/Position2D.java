@@ -14,7 +14,7 @@ public class Position2D {
         this.y += vy;
     }
 
-    public void bounceFromBounds(int width, int height, double vx, double vy, VelocityReflector reflector) {
+    public void bounceFromBounds(int width, int height, VelocityReflector reflector) {
         if (x < 0 || x > width) reflector.reverseX();
         if (y < 0 || y > height) reflector.reverseY();
     }

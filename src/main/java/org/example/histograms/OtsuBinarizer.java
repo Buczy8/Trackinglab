@@ -46,7 +46,7 @@ public class OtsuBinarizer {
 
         float sumB = 0;
         int wB = 0;
-        int wF = 0;
+        int wF;
         float varMax = 0;
         int threshold = 0;
 

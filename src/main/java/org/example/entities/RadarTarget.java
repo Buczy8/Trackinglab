@@ -25,7 +25,7 @@ public class RadarTarget {
     public void updatePhysics(int boundsWidth, int boundsHeight) {
         position.move(vx, vy);
 
-        position.bounceFromBounds(boundsWidth, boundsHeight, vx, vy, new Position2D.VelocityReflector() {
+        position.bounceFromBounds(boundsWidth, boundsHeight, new Position2D.VelocityReflector() {
             @Override
             public void reverseX() {
                 vx = -vx;

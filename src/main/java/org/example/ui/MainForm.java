@@ -15,7 +15,7 @@ import java.util.List;
 public class MainForm extends JFrame {
     private static final int WIDTH = 800;
     private static final int HEIGHT = 600;
-    private static final int TARGET_COUNT = 10;
+    private static final int TARGET_COUNT = 15;
 
     private final RadarView radarView;
     private final List<RadarTarget> targets;
@@ -77,11 +77,11 @@ public class MainForm extends JFrame {
         scrollPane.setPreferredSize(new Dimension(180, 280));
         scrollPane.setBorder(BorderFactory.createEtchedBorder());
 
-        btnGenerate.addActionListener(e -> performGenerationStep());
-        btnThreshold.addActionListener(e -> performThresholdingStep());
-        btnBlobs.addActionListener(e -> performBlobExtractionStep());
-        btnAssociate.addActionListener(e -> performAssociationStep());
-        btnTest.addActionListener(e -> performFullCycleStep());
+        btnGenerate.addActionListener(_ -> performGenerationStep());
+        btnThreshold.addActionListener(_ -> performThresholdingStep());
+        btnBlobs.addActionListener(_ -> performBlobExtractionStep());
+        btnAssociate.addActionListener(_ -> performAssociationStep());
+        btnTest.addActionListener(_ -> performFullCycleStep());
 
         getRootPane().setDefaultButton(btnTest);
 
@@ -136,10 +136,12 @@ public class MainForm extends JFrame {
 
         radarView.renderData(currentBinaryData);
 
-        statusArea.setText("--- KROK 2: OTSU ---\n" +
-                "Obraz binarny gotowy i zapisany w pamięci.\n" +
-                "Próg dobrany automatycznie.\n\n" +
-                "-> Teraz kliknij 'Ekstrakcja blobów'.");
+        statusArea.setText("""
+                --- KROK 2: OTSU ---
+                Obraz binarny gotowy i zapisany w pamięci.
+                Próg dobrany automatycznie.
+                
+                -> Teraz kliknij 'Ekstrakcja blobów'.""");
         statusArea.setCaretPosition(0);
     }
 
@@ -186,14 +188,13 @@ public class MainForm extends JFrame {
 
         tracker.updateTracks(currentBlobs);
 
-        StringBuilder report = new StringBuilder();
-        report.append("=== PEŁNY CYKL ===\n\n");
-        report.append("[1] Sygnał: OK\n");
-        report.append("[2] Binaryzacja: OK\n");
-        report.append("[3] Ekstrakcja: ").append(currentBlobs.size()).append(" blobów\n");
-        report.append(tracker.getLastDiagnostics());
+        String report = "=== PEŁNY CYKL ===\n\n" +
+                "[1] Sygnał: OK\n" +
+                "[2] Binaryzacja: OK\n" +
+                "[3] Ekstrakcja: " + currentBlobs.size() + " blobów\n" +
+                tracker.getLastDiagnostics();
 
-        statusArea.setText(report.toString());
+        statusArea.setText(report);
         statusArea.setCaretPosition(0);
 
         radarView.renderBlobs(currentBlobs);

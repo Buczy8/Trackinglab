@@ -54,7 +54,7 @@ public class BlobDetector {
                     int finalLabel = equivalenceTable.find(l);
                     labels[x][y] = finalLabel;
 
-                    blobMap.computeIfAbsent(finalLabel, k -> new ArrayList<>()).add(new Point(x, y));
+                    blobMap.computeIfAbsent(finalLabel, _ -> new ArrayList<>()).add(new Point(x, y));
                 }
             }
         }
