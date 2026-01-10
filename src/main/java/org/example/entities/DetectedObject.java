@@ -45,6 +45,8 @@ public class DetectedObject {
     public int getId() { return id; }
     public double getX() { return x; }
     public double getY() { return y; }
+    public double getStdDevX() { return stdDevX; }
+    public double getStdDevY() { return stdDevY; }
     public List<Point> getPoints() { return points; }
 
     @Override

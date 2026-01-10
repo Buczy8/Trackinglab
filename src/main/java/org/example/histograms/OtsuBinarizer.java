@@ -37,10 +37,6 @@ public class OtsuBinarizer {
 
         realThreshold *= THRESHOLD_MULTIPLIER;
 
-        System.out.println("Max Value found: " + maxVal);
-        System.out.println("Otsu Normalized: " + otsuNormThreshold);
-        System.out.println("Real Threshold: " + realThreshold);
-
         // binaryzacja
         double[][] binaryData = new double[width][height];
         for (int x = 0; x < width; x++) {
