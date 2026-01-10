@@ -1,7 +1,7 @@
 package org.example.entities;
 
 import java.awt.Point;
-import java.util.ArrayList; // Dodano
+import java.util.ArrayList;
 import java.util.List;
 
 public class DetectedObject {
@@ -20,7 +20,6 @@ public class DetectedObject {
         this.pixelCount = pixels.size();
         this.points = new ArrayList<>(pixels);
 
-        // Obliczanie średniej (środka ciężkości)
         double sumX = 0;
         double sumY = 0;
         for (Point p : pixels) {
@@ -30,7 +29,6 @@ public class DetectedObject {
         this.x = sumX / pixelCount;
         this.y = sumY / pixelCount;
 
-        // Obliczanie odchylenia standardowego
         double sumSqDiffX = 0;
         double sumSqDiffY = 0;
         for (Point p : pixels) {
@@ -42,12 +40,29 @@ public class DetectedObject {
         this.stdDevY = (pixelCount > 0) ? Math.sqrt(sumSqDiffY / pixelCount) : 0;
     }
 
-    public int getId() { return id; }
-    public double getX() { return x; }
-    public double getY() { return y; }
-    public double getStdDevX() { return stdDevX; }
-    public double getStdDevY() { return stdDevY; }
-    public List<Point> getPoints() { return points; }
+    public int getId() {
+        return id;
+    }
+
+    public double getX() {
+        return x;
+    }
+
+    public double getY() {
+        return y;
+    }
+
+    public double getStdDevX() {
+        return stdDevX;
+    }
+
+    public double getStdDevY() {
+        return stdDevY;
+    }
+
+    public List<Point> getPoints() {
+        return points;
+    }
 
     @Override
     public String toString() {

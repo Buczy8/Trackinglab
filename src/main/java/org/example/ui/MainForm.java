@@ -60,24 +60,19 @@ public class MainForm extends JFrame {
         JButton btnTest = new JButton("Test (Full Cycle)");
         btnTest.setBackground(new Color(220, 255, 220));
 
-        // --- KONFIGURACJA POLA STATUSU ---
         statusArea = new JTextArea("SYSTEM GOTOWY\n\nKliknij 'Test', aby uruchomić pełny cykl.");
         statusArea.setEditable(false);
         statusArea.setLineWrap(true);
         statusArea.setWrapStyleWord(true);
         statusArea.setFont(new Font("Monospaced", Font.PLAIN, 10));
         statusArea.setBackground(new Color(230, 230, 230));
-        // Usuwamy ramkę z samego pola tekstowego, bo scrollPane będzie miał swoją
-        // statusArea.setBorder(BorderFactory.createEtchedBorder());
 
-        // --- DODANIE SCROLLA (Paska przewijania) ---
         JScrollPane scrollPane = new JScrollPane(statusArea);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
-        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER); // Bo mamy lineWrap
-        scrollPane.setPreferredSize(new Dimension(180, 280)); // Rozmiar ustawiamy na ScrollPane, a nie TextArea
-        scrollPane.setBorder(BorderFactory.createEtchedBorder()); // Ramka na scrollu wygląda lepiej
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.setPreferredSize(new Dimension(180, 280));
+        scrollPane.setBorder(BorderFactory.createEtchedBorder());
 
-        // Podpięcie akcji
         btnGenerate.addActionListener(e -> performGenerationStep());
         btnThreshold.addActionListener(e -> performThresholdingStep());
         btnBlobs.addActionListener(e -> performBlobExtractionStep());
@@ -95,7 +90,6 @@ public class MainForm extends JFrame {
         sidePanel.add(buttonContainer);
         sidePanel.add(Box.createVerticalStrut(10));
 
-        // ZMIANA: Dodajemy scrollPane, a nie samo statusArea
         sidePanel.add(scrollPane);
 
         add(sidePanel, BorderLayout.WEST);
@@ -109,7 +103,6 @@ public class MainForm extends JFrame {
         }
     }
 
-    // --- METODY KROKOWE ---
 
     private void performGenerationStep() {
         for (RadarTarget t : targets) {
@@ -123,7 +116,6 @@ public class MainForm extends JFrame {
                 "Cele w symulacji: " + targets.size() + "\n" +
                 "Dodano szum Gaussowski.\n" +
                 "Wygenerowano obraz: " + WIDTH + "x" + HEIGHT);
-        // Automatyczne przewinięcie na górę
         statusArea.setCaretPosition(0);
     }
 
@@ -177,22 +169,17 @@ public class MainForm extends JFrame {
         statusArea.setCaretPosition(0);
     }
 
-    // --- PEŁNY CYKL (TEST) ---
     private void performFullCycleStep() {
-        // 1. Fizyka
         for (RadarTarget t : targets) {
             t.updatePhysics(WIDTH, HEIGHT);
         }
         currentRawData = signalGenerator.generateRawData(WIDTH, HEIGHT, targets);
 
-        // 2. Otsu + Bloby
         double[][] binaryData = otsuBinarizer.binarize(currentRawData, WIDTH, HEIGHT);
         List<DetectedObject> blobs = blobDetector.extractBlobs(binaryData, WIDTH, HEIGHT);
 
-        // 3. Tracker
         tracker.updateTracks(blobs);
 
-        // 4. BUDOWANIE RAPORTU ZBIORCZEGO
         StringBuilder report = new StringBuilder();
 
         report.append("=== RAPORT CYKLU ===\n\n");
@@ -207,10 +194,8 @@ public class MainForm extends JFrame {
         report.append(tracker.getLastDiagnostics());
 
         statusArea.setText(report.toString());
-        // To jest ważne: przewija scrolla na samą górę, żebyś widział początek raportu
         statusArea.setCaretPosition(0);
 
-        // 5. Wizualizacja
         radarView.renderBlobs(blobs);
         radarView.renderTracks(tracker.getTracks());
     }

@@ -8,17 +8,12 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
-/**
- * Komponent widoku radaru.
- * Wizualizuje: Szum, Bloby, Trasy i Wektory Prędkości.
- */
 public class RadarView extends JPanel {
     private final BufferedImage image;
     private final int width;
     private final int height;
 
-    // Skala rysowania wektora prędkości (zielona kreska)
-    private static final int VELOCITY_VECTOR_SCALE = 15; // Zwiększyłem, żeby był wyraźniejszy
+    private static final int VELOCITY_VECTOR_SCALE = 15;
 
     public RadarView(int width, int height) {
         this.width = width;
@@ -63,7 +58,6 @@ public class RadarView extends JPanel {
         for (Track t : tracks) {
             Color trackColor = new Color(t.getColor());
 
-            // 1. Spójność wizualna: Malujemy bloba na kolor trasy
             List<Point> lastBlobPoints = t.getLastBlobPoints();
             if (lastBlobPoints != null) {
                 int rgb = t.getColor();
@@ -74,7 +68,6 @@ public class RadarView extends JPanel {
                 }
             }
 
-            // 2. Historia ruchu (ogon)
             g2d.setColor(trackColor);
             List<Point> history = t.getHistory();
             if (history.size() > 1) {
@@ -87,23 +80,19 @@ public class RadarView extends JPanel {
                 g2d.drawPolyline(xPoints, yPoints, history.size());
             }
 
-            // 3. Wektor prędkości (Predykcja wizualna)
             int startX = (int) t.getX();
             int startY = (int) t.getY();
             int endX = startX + (int)(t.getVx() * VELOCITY_VECTOR_SCALE);
             int endY = startY + (int)(t.getVy() * VELOCITY_VECTOR_SCALE);
 
             g2d.setColor(Color.GREEN);
-            // Linia przerywana dla wektora predykcji
             Stroke dashed = new BasicStroke(2, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 0, new float[]{5}, 0);
             g2d.setStroke(dashed);
             g2d.drawLine(startX, startY, endX, endY);
 
-            // Grot wektora
             g2d.setStroke(new BasicStroke(1));
             g2d.fillOval(endX - 3, endY - 3, 6, 6);
 
-            // 4. ID
             g2d.setColor(Color.WHITE);
             g2d.drawString(t.getId(), startX + 10, startY - 10);
         }

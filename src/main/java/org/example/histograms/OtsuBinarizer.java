@@ -6,7 +6,6 @@ public class OtsuBinarizer {
 
     public double[][] binarize(double[][] rawData, int width, int height) {
 
-        // Znajdujemy wartość maksymalną w całych danych
         double maxVal = 0;
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
@@ -14,30 +13,23 @@ public class OtsuBinarizer {
             }
         }
 
-        // Zabezpieczenie przed dzieleniem przez zero
         if (maxVal == 0) maxVal = 1;
 
-        // Budujemy znormalizowany histogram (skalujemy wszystko do 0-255)
         int[] histogram = new int[256];
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
-                // Skalowanie: (wartość / max) * 255
                 int normalizedVal = (int) ((rawData[x][y] / maxVal) * 255);
                 if (normalizedVal > 255) normalizedVal = 255;
                 histogram[normalizedVal]++;
             }
         }
 
-        // Obliczamy próg Otsu na znormalizowanych danych
         int otsuNormThreshold = calculateOtsuThreshold(histogram, width * height);
 
-        // Przeliczamy próg z powrotem na rzeczywiste wartości
-        // Jeśli próg wyszedł 200 (na skali 0-255), a maxVal to 500, to realny próg = (200/255)*500
         double realThreshold = (otsuNormThreshold / 255.0) * maxVal;
 
         realThreshold *= THRESHOLD_MULTIPLIER;
 
-        // binaryzacja
         double[][] binaryData = new double[width][height];
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {

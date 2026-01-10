@@ -14,18 +14,22 @@ public class Position2D {
         this.y += vy;
     }
 
-    // walidacja granic
     public void bounceFromBounds(int width, int height, double vx, double vy, VelocityReflector reflector) {
         if (x < 0 || x > width) reflector.reverseX();
         if (y < 0 || y > height) reflector.reverseY();
     }
 
-    public double getX() { return x; }
-    public double getY() { return y; }
+    public double getX() {
+        return x;
+    }
 
-    // Interfejs funkcjonalny do odwracania prędkości w obiekcie nadrzędnym
+    public double getY() {
+        return y;
+    }
+
     public interface VelocityReflector {
         void reverseX();
+
         void reverseY();
     }
 }

@@ -1,6 +1,7 @@
 package org.example.tracking;
 
 import org.example.entities.DetectedObject;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,18 +11,15 @@ public class MHTTracker {
     private static final int MAX_MISSING_FRAMES = 5;
     private static final double GATING_THRESHOLD = 50.0;
 
-    // --- POLA DIAGNOSTYCZNE ---
     private String lastDiagnostics = "Brak danych";
-    private int nodesVisited = 0; // Licznik odwiedzonych węzłów w drzewie
+    private int nodesVisited = 0;
 
     public void updateTracks(List<DetectedObject> measurements) {
-        // 1. Predykcja
         for (Track t : tracks) {
             t.predict();
         }
 
-        // 2. Asocjacja (MHT)
-        long startTime = System.nanoTime(); // Mierzymy czas obliczeń
+        long startTime = System.nanoTime();
         int[] bestAssignment = solveBestAssociation(tracks, measurements);
         long duration = System.nanoTime() - startTime;
 
@@ -29,7 +27,6 @@ public class MHTTracker {
         int matchedCount = 0;
         int missedCount = 0;
 
-        // 3. Aktualizacja
         for (int trackIdx = 0; trackIdx < tracks.size(); trackIdx++) {
             int blobIdx = bestAssignment[trackIdx];
 
@@ -42,14 +39,11 @@ public class MHTTracker {
             }
         }
 
-        // 4. Czyszczenie
         int removedCount = 0;
-        // Używamy iteratora lub removeIf, ale musimy policzyć usunięte
         int sizeBefore = tracks.size();
         tracks.removeIf(t -> t.getMissingFrames() > MAX_MISSING_FRAMES);
         removedCount = sizeBefore - tracks.size();
 
-        // 5. Nowe trasy
         int newTracksCount = 0;
         for (int i = 0; i < measurements.size(); i++) {
             if (!measurementUsed[i]) {
@@ -58,8 +52,6 @@ public class MHTTracker {
             }
         }
 
-        // --- GENEROWANIE RAPORTU ---
-        // Budujemy czytelny tekst dla panelu bocznego
         StringBuilder sb = new StringBuilder();
         sb.append("--- DIAGNOSTYKA MHT ---\n");
         sb.append(String.format("Czas obl.: %.2f ms\n", duration / 1_000_000.0));
@@ -77,7 +69,6 @@ public class MHTTracker {
     private int[] solveBestAssociation(List<Track> tracks, List<DetectedObject> blobs) {
         if (tracks.isEmpty()) return new int[0];
 
-        // Reset licznika węzłów przed nowym przeszukiwaniem
         nodesVisited = 0;
 
         int[] currentAssignment = new int[tracks.size()];
@@ -86,8 +77,6 @@ public class MHTTracker {
 
         recursiveSearch(0, tracks, blobs, currentAssignment, blobUsed, 0.0, best);
 
-        // Dopisujemy wynik wiarygodności do diagnostyki (zostanie nadpisany w updateTracks, ale warto mieć info)
-        // (Tu trick: możemy dopisać to do pola klasy, jeśli chcemy)
         return best.assignment;
     }
 
@@ -95,7 +84,6 @@ public class MHTTracker {
                                  int[] currentAssignment, boolean[] blobUsed,
                                  double currentLogLikelihood, BestHypothesis best) {
 
-        // Zliczamy wejście do węzła drzewa
         nodesVisited++;
 
         if (trackIdx == tracks.size()) {
@@ -108,7 +96,6 @@ public class MHTTracker {
 
         Track track = tracks.get(trackIdx);
 
-        // Opcja A: Przypisanie
         for (int i = 0; i < blobs.size(); i++) {
             if (!blobUsed[i]) {
                 DetectedObject blob = blobs.get(i);
@@ -125,7 +112,6 @@ public class MHTTracker {
             }
         }
 
-        // Opcja B: Miss
         currentAssignment[trackIdx] = -1;
         double missPenalty = -10.0;
         recursiveSearch(trackIdx + 1, tracks, blobs, currentAssignment, blobUsed,
@@ -147,12 +133,16 @@ public class MHTTracker {
     private static class BestHypothesis {
         double maxLogLikelihood = Double.NEGATIVE_INFINITY;
         final int[] assignment;
-        BestHypothesis(int size) { this.assignment = new int[size]; }
+
+        BestHypothesis(int size) {
+            this.assignment = new int[size];
+        }
     }
 
-    public List<Track> getTracks() { return tracks; }
+    public List<Track> getTracks() {
+        return tracks;
+    }
 
-    // Getter do wyświetlania w GUI
     public String getLastDiagnostics() {
         return lastDiagnostics;
     }
